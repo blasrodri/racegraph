@@ -1,0 +1,30 @@
+diff --git a/tokio/src/util/try_lock.rs b/tokio/src/util/try_lock.rs
+index 8b0edb4..e4c7698 100644
+--- a/tokio/src/util/try_lock.rs
++++ b/tokio/src/util/try_lock.rs
+@@ -3,7 +3,7 @@ use crate::loom::sync::atomic::AtomicBool;
+ use std::cell::UnsafeCell;
+ use std::marker::PhantomData;
+ use std::ops::{Deref, DerefMut};
+-use std::sync::atomic::Ordering::SeqCst;
++use std::sync::atomic::Ordering::{Acquire, Relaxed, Release};
+ 
+ pub(crate) struct TryLock<T> {
+     locked: AtomicBool,
+@@ -46,7 +46,7 @@ impl<T> TryLock<T> {
+     pub(crate) fn try_lock(&self) -> Option<LockGuard<'_, T>> {
+         if self
+             .locked
+-            .compare_exchange(false, true, SeqCst, SeqCst)
++            .compare_exchange(false, true, Acquire, Relaxed)
+             .is_err()
+         {
+             return None;
+@@ -75,6 +75,6 @@ impl<T> DerefMut for LockGuard<'_, T> {
+ 
+ impl<T> Drop for LockGuard<'_, T> {
+     fn drop(&mut self) {
+-        self.lock.locked.store(false, SeqCst);
++        self.lock.locked.store(false, Release);
+     }
+ }

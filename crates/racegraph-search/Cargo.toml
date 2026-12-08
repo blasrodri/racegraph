@@ -1,0 +1,8 @@
+[package]
+name = "racegraph-search"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+blake3 = { workspace = true }
+racegraph-core = { path = "../racegraph-core" }

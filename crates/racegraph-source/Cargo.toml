@@ -1,0 +1,8 @@
+[package]
+name = "racegraph-source"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+thiserror = { workspace = true }
+racegraph-core = { path = "../racegraph-core" }

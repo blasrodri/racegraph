@@ -1,0 +1,31 @@
+[workspace]
+members = [
+    "crates/cargo-racegraph",
+    "crates/racegraph-core",
+    "crates/racegraph-source",
+    "crates/racegraph-harness",
+    "crates/racegraph-engine",
+    "crates/racegraph-search",
+    "crates/racegraph-bench",
+    "crates/racegraph-graph",
+    "crates/racegraph-store",
+    "crates/racegraph-web",
+    "crates/racegraph-audit",
+    "crates/racegraph-corpus",
+    "crates/racegraph-rustmc",
+    "crates/racegraph-profile",
+    "fixtures/queue-example",
+    "fixtures/tokio-trylock-fixture",
+]
+resolver = "2"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = { version = "0.8", features = ["preserve_order"] }
+clap = { version = "4", features = ["derive"] }
+blake3 = "1"
+thiserror = "2"
+syn = { version = "2", features = ["full"] }
+quote = "1"
+proc-macro2 = "1"

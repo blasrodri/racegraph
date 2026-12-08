@@ -1,0 +1,64 @@
+schema_version = 1
+
+[[targets]]
+id = "tokio-trylock"
+package = "tokio-trylock-fixture"
+manifest = "Cargo.toml"
+source_roots = ["src"]
+harnesses = ["mutex"]
+benchmarks = ["trylock-throughput"]
+variants = ["baseline"]
+
+[[harnesses]]
+id = "mutex"
+kind = "loom-test"
+cargo_target = "tokio-trylock-fixture"
+exact_test = "try_lock_mutex"
+features = ["rg-loom"]
+max_threads = 2
+max_steps = 32
+max_preemptions = 3
+max_cases = 100000
+wall_timeout_s = 180
+required_invariants = ["mutual_exclusion_count"]
+
+[[sites]]
+id = "trylock.cas.success"
+kind = "cas-ordering"
+path = "src/lib.rs"
+allowed = ["SeqCst", "AcqRel", "Release", "Acquire", "Relaxed"]
+
+[[sites]]
+id = "trylock.cas.failure"
+kind = "cas-ordering"
+path = "src/lib.rs"
+allowed = ["SeqCst", "Acquire", "Relaxed"]
+
+[[sites]]
+id = "trylock.unlock.store"
+kind = "store-ordering"
+path = "src/lib.rs"
+allowed = ["SeqCst", "Release", "Relaxed"]
+
+[[benchmarks]]
+id = "trylock-throughput"
+cargo_target = "rg_trylock_bench"
+profiles = ["contended", "single"]
+threads = [4, 1]
+warmup_s = 2
+sample_s = 1
+min_samples = 15
+max_samples = 40
+ops_per_trial = 2000000
+
+[policy]
+mode = "preview"
+required_engines = ["loom"]
+allow_unqualified_benchmarks = false
+min_effect_pct = 3.0
+
+[search]
+strategy = "coordinate-beam"
+max_candidates = 100
+beam_width = 8
+seed = 42

@@ -1,0 +1,14 @@
+[package]
+name = "queue-example"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+default = []
+rg-loom = ["dep:loom"]
+
+[dependencies]
+racegraph-harness = { path = "../../crates/racegraph-harness" }
+racegraph-core = { path = "../../crates/racegraph-core" }
+serde_json = "1"
+loom = { version = "0.7", optional = true }

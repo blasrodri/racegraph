@@ -1,0 +1,22 @@
+[package]
+name = "cargo-racegraph"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+clap = { workspace = true }
+racegraph-core = { path = "../racegraph-core" }
+racegraph-source = { path = "../racegraph-source" }
+racegraph-engine = { path = "../racegraph-engine" }
+racegraph-search = { path = "../racegraph-search" }
+racegraph-bench = { path = "../racegraph-bench" }
+racegraph-graph = { path = "../racegraph-graph" }
+racegraph-store = { path = "../racegraph-store" }
+racegraph-web = { path = "../racegraph-web" }
+racegraph-audit = { path = "../racegraph-audit" }
+racegraph-corpus = { path = "../racegraph-corpus" }
+racegraph-rustmc = { path = "../racegraph-rustmc" }
+racegraph-profile = { path = "../racegraph-profile" }
