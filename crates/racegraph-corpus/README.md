@@ -1,6 +1,6 @@
 # racegraph-corpus
 
-Corpus recipes for reproducible Racegraph runs (racegraph-spec v0.2 §§7.2–7.3).
+Corpus recipes for reproducible Racegraph runs.
 
 - `CorpusRecipe` — pinned upstream URL, full commit, license, source scope,
   commands, tool versions, harness/patch hashes, workload IDs, evaluation

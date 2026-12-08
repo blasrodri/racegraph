@@ -1,4 +1,4 @@
-//! Native benchmark protocol and statistics (spec S9).
+//! Native benchmark protocol and statistics.
 //!
 //! Model checking and benchmarking are separate builds/processes. The runner
 //! interleaves randomized paired baseline/candidate trials, validates the
@@ -136,7 +136,7 @@ pub fn paired_change(baseline: &[f64], candidate: &[f64]) -> f64 {
     median(d)
 }
 
-/// Hardware/environment identity for comparability (spec S9.3).
+/// Hardware/environment identity for comparability.
 pub fn hardware_fingerprint() -> String {
     use racegraph_core::hash_str;
     hash_str(&format!(
@@ -359,7 +359,7 @@ pub fn run_paired(
 /// Frontier selection: eligible entries only (rejected/inconclusive/unmeasured
 /// excluded, no invented coordinates). Recommends the fastest entry whose
 /// credible (CI lower bound) improvement clears the effect threshold;
-/// otherwise "retain-baseline" (spec S8.4/S9.4).
+/// otherwise "retain-baseline".
 pub fn select_frontier(entries: &[FrontierEntry], min_effect_pct: f64) -> String {
     let threshold = min_effect_pct / 100.0;
     let mut best: Option<&FrontierEntry> = None;

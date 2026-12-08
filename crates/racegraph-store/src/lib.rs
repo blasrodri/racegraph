@@ -32,7 +32,7 @@ pub fn atomic_write(path: &Path, data: &[u8]) -> Result<(), StoreError> {
         let mut f = fs::File::create(&tmp).map_err(|e| StoreError::Io(e.to_string()))?;
         f.write_all(data)
             .map_err(|e| StoreError::Io(e.to_string()))?;
-        // Durable before the rename publishes it (spec 7.2: temp-write/fsync/rename).
+        // Durable before the rename publishes it (temp-write/fsync/rename).
         f.sync_all().map_err(|e| StoreError::Io(e.to_string()))?;
     }
     fs::rename(&tmp, path).map_err(|e| {

@@ -1,8 +1,7 @@
 # Racegraph — adversarial review
 
 Scope of this review: every crate in the workspace (14 crates, ~6,000 lines
-of Rust) plus the `queue-example` fixture, read against
-`~/Downloads/racegraph-spec.md` (v0.1, 2026-12-07). Claims below marked
+of Rust) plus the `queue-example` fixture. Claims below marked
 **[measured]** were reproduced in this session; the rest are direct code
 readings (file + symbol given). Optimizations listed in §6 are implemented
 and verified; everything else is an open finding.
@@ -20,7 +19,7 @@ paired-trial benchmark path, a mutation-audit classifier, an artifact store
 under `.racegraph/runs/`, and several HTML renderers that no command fully
 serves yet.
 
-That is a legitimate v0.1 preview of the spec's M1+M3. It is **not** an
+That is a legitimate early implementation. It is **not** an
 optimizer and **not** a verifier, and several surfaces imply more than that.
 
 ## 2. Scope: what it can and cannot do
@@ -71,14 +70,14 @@ optimizer and **not** a verifier, and several surfaces imply more than that.
    `build_summary_graph` builds a *derived summary* (one event per site +
    the failed invariant), now at least from the candidate's actual sites
    instead of a hardcoded publication script. There are no genuine
-   reads-from/modification-order edges anywhere in the system. Spec §8.2's
-   Execution Graph does not exist; §8.1's Ordering Map exists as an HTML
+   reads-from/modification-order edges anywhere in the system. A full
+   Execution Graph does not exist; the Ordering Map exists as an HTML
    table function (`racegraph-web::render_ordering_map`) that no CLI path
    renders with real run data (`open` prints a placeholder; there is no
    server despite the crate doc saying "local API").
 6. **Benchmark contention.** The only bench binary is single-threaded
    publish/consume in one thread. It measures uncontended ordering cost at
-   ~50 µs/trial (spec §9.4 wants ~1 s/trial) — timer noise dominates:
+   ~50 µs/trial, far below the roughly one-second trials needed for stable timing — timer noise dominates:
    two consecutive runs gave CI-high of 0.0007 and 0.15 **[measured]**.
    On x86-64 most ordering weakenings emit identical code anyway; nothing
    here would ever detect a real ordering cost win.
@@ -98,10 +97,10 @@ optimizer and **not** a verifier, and several surfaces imply more than that.
 
 | Command / crate | Reality |
 |---|---|
-| `open` | Prints a string; no HTTP server, no loopback bind (spec §3.2/§7.3 unimplemented) |
+| `open` | Prints a string; no HTTP server, no loopback bind |
 | `compare` | Always prints "incomparable", exit 0 |
 | `report` | Emits one audit row from the first observation only |
-| `diff` | Lists `site -> Ordering`; not a unified diff, no stale-fingerprint check (spec §3.2) |
+| `diff` | Lists `site -> Ordering`; not a unified diff, no stale-fingerprint check |
 | `explain` | Assembly class computed as `classify_assembly("", "")` → always `Identical` |
 | `corpus run` | Returns a plan; executes nothing (by design, but that's all it will ever do today) |
 | `racegraph-profile` | `probe_perf()` is unavailable on every platform; assembly metrics never fed real listings |
@@ -117,7 +116,7 @@ counterexample against the *first* required invariant, whatever actually
 panicked (an unwrap in setup, OOM abort, a bug in test plumbing). Conversely,
 any run that prints `RACEGRAPH_COMPLETED` and doesn't panic marks **every**
 required invariant as `pass`, whether or not its assertion was ever reached
-— spec §4.2 requires exercised-vs-vacuous tracking, and the machinery for it
+— exercised-vs-vacuous tracking is required for that claim to mean anything, and the machinery for it
 (`racegraph-harness::Harness`) is dead code. `explored_cases` is a count of
 `println!` markers, not a Loom-reported permutation count; a harness that
 prints the marker once outside `loom::model` reports "1 case completed."
@@ -151,7 +150,7 @@ Two compounding examples, both **[measured]** this session:
 ### 3.5 Exit codes lied (fixed)
 `check` returned 0 for `Outcome::Error` (harness never ran); `optimize`
 returned 0 whenever ≥1 candidate was generated, even if all were rejected
-or errored. Now aligned to spec §3.2: `Error/Cancelled/Exhausted/Unsupported`
+or errored. Now: `Error/Cancelled/Exhausted/Unsupported`
 ⇒ 2; `optimize` ⇒ 0 only with at least one `Completed` candidate.
 
 ### 3.6 Identity/fingerprint fabrications (fixed)
@@ -174,9 +173,9 @@ result cache on it yet.
   Bootstrap resampling used the same low-quality bits. Both now use high
   bits (`lcg_next`). **[fixed]**
 - Still open: `hardware_fingerprint` is `arch-os-family` — it cannot
-  distinguish the machines spec §9.3 cares about, so cross-machine
+  distinguish different machines in any useful detail, so cross-machine
   comparability gating is fictional. `warmup_s`, `threads`, `sample_s`
-  from config are ignored. No held-out confirmation set (spec §9.4), so
+  from config are ignored. No held-out confirmation set, so
   selection over many candidates would be winner's-curse noise even with
   a real workload.
 
@@ -196,12 +195,12 @@ result cache on it yet.
   `CARGO_NET_OFFLINE=false` on child cargo processes, silently
   re-enabling network in copied-tree builds. Now inherits caller env.
 - Still open: temp trees are predictable paths under `$TMPDIR` containing
-  a full copy of your source (spec §6.2 wants private dirs, symlink-escape
-  rejection, no secrets copied); `copy_package` follows no symlink policy
+  a full copy of your source (a safer design would use private dirs,
+  symlink-escape rejection, and no secrets copied); `copy_package` follows no symlink policy
   and copies everything except `target/.git/.racegraph` — including any
   `.env` in the tree. Building a copied tree runs its build scripts/tests
-  with your full user privileges (documented in the spec; there is no
-  sandbox despite temp isolation). `run_prepared` kills only the direct
+  with your full user privileges; there is no sandbox despite temp
+  isolation. `run_prepared` kills only the direct
   child on timeout, not the process group — a hung test binary can
   outlive the "timeout" (both engine crates share this ~200-line
   duplicated runner).
@@ -225,16 +224,16 @@ result cache on it yet.
   admitted it). Now actually masks and compares both texts outside the
   spans and checks patched orderings against each site's domain.
 
-### 3.10 Spec conformance gaps worth naming
-- No negative controls / litmus fixtures beyond publication (§11.1 lists
-  12; 1 exists, plus a lost-update counter that no harness runs under
+### 3.10 Further conformance gaps worth naming
+- No negative controls / litmus fixtures beyond publication (one such
+  fixture exists, plus a lost-update counter that no harness runs under
   Loom — its markers `counter.count.*` aren't even in the default config).
 - No compile-gate stage classification: a candidate whose ordering is
   illegal for the op (e.g. `Release` load slipped in via a config whose
   `allowed` list is wrong — config `allowed` is never intersected with
   `legal_domain`) fails as a cargo error in the harness run and normalizes
   to `Error`, indistinguishable from infra failure.
-- Artifacts deviate from §7: no `events.jsonl`, no `patch.diff`, no
+- Artifacts are still incomplete: no `events.jsonl`, no `patch.diff`, no
   `blobs/`, no run timestamps; `Run` lacks most required fields; raw logs
   unbounded (a `log` truncation variable was computed and dropped).
 - `atomic_write` had no fsync and a colliding temp name
@@ -260,7 +259,7 @@ JSON-value-based hashing with cloned maps per candidate).
 Ranked by leverage:
 
 1. **A qualified or at least weak-memory-aware backend wired in**
-   (GenMC/RustMC spike per spec §4.5), with `--engine` honored. Until
+   (a GenMC/RustMC spike), with `--engine` honored. Until
    then every "survivor" needs manual weak-memory review — position the
    tool as a *rejection* engine (finds bad assignments) and regression
    guard, not a finder of safe weakenings.

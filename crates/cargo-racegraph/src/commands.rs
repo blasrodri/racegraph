@@ -1593,7 +1593,7 @@ pub fn adopt(
     if !has_harness_dep {
         // A relative path only survives Racegraph's copied-tree builds when
         // the harness lives inside the copied tree; otherwise write the
-        // absolute path (local-first tool: working beats portable here).
+        // absolute path (working beats portable here).
         let hd = harness_dir.as_ref().unwrap();
         let inside = std::fs::canonicalize(hd)
             .ok()

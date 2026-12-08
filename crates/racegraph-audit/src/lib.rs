@@ -1,4 +1,4 @@
-//! Audit mode (spec v0.2 §5.5): mutation-observation classification and
+//! Audit mode: mutation-observation classification and
 //! aggregate detection-rate reporting.
 //!
 //! `_outcome distinguishes *what the audit run did* from what the
@@ -104,7 +104,7 @@ pub struct ClassifySignals {
 
 /// Classify one mutation [`CheckResult`] against its baseline.
 ///
-/// Mapping (spec §5.5):
+/// Mapping:
 /// * `Counterexample` → [`MutationOutcome::Detected`]
 /// * `Completed` → [`MutationOutcome::Survived`], provided the baseline
 ///   completed as well; if the baseline itself was rejected

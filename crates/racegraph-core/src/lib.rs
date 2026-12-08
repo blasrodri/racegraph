@@ -201,7 +201,8 @@ pub fn candidate_fingerprint(candidate: &Candidate, tree_hash: &str, toolchain: 
     h.finalize().to_hex().to_string()
 }
 
-/// Legal domains per spec section 5.2, as a static (allocation-free) slice.
+/// Legal ordering domains for each operation kind, as a static
+/// (allocation-free) slice.
 pub const fn legal_domain_slice(kind: OpKind) -> &'static [Ordering] {
     use Ordering::*;
     match kind {
@@ -214,7 +215,7 @@ pub const fn legal_domain_slice(kind: OpKind) -> &'static [Ordering] {
     }
 }
 
-/// Legal domains per spec section 5.2.
+/// Legal ordering domains for each operation kind.
 pub fn legal_domain(kind: OpKind) -> Vec<Ordering> {
     legal_domain_slice(kind).to_vec()
 }

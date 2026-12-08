@@ -363,7 +363,7 @@ fn main() {
             } else {
                 println!("{} candidates, {} checks", c.len(), checks.len())
             }
-            // Spec 3.2: preview optimisation exits 2 unless at least one
+            // Preview optimisation exits 2 unless at least one
             // candidate completed its checks (policy-eligible).
             if checks
                 .iter()

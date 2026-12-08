@@ -1,4 +1,4 @@
-//! Engine adapter traits + Loom adapter (spec S6.3).
+//! Engine adapter traits + Loom adapter.
 //!
 //! Contract: `capabilities()` declares identity/support, `prepare()` returns a
 //! command/env/cwd, `run()` executes with timeout + captured output,
@@ -52,8 +52,8 @@ impl EngineAdapter for LoomAdapter {
     }
 }
 
-/// Bounds the adapter is allowed to enforce (backend-specific; never translated
-/// into an unrelated setting, spec S3.3).
+/// Bounds the adapter is allowed to enforce. These are backend-specific
+/// and must never be translated into an unrelated setting.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Limits {
     pub wall_timeout_s: u64,
@@ -255,7 +255,7 @@ pub const DEFAULT_TERMINAL_MARKER: &str = "RACEGRAPH_COMPLETED";
 /// Normalize raw output into evidence. Distinguishes: timeout -> Cancelled,
 /// filtered (0 tests) -> Error, unsupported op -> Unsupported, harness panic
 /// -> Counterexample, missing marker -> Error. Qualified only via central
-/// policy; loom is never qualified (spec S4.3/S4.5).
+/// policy; loom is never qualified.
 pub fn normalize_run(
     candidate: &Candidate,
     harness_id: &str,
@@ -515,7 +515,7 @@ pub fn normalize_run_with_marker(
 
 /// Summary witness graph for a publication counterexample. Loom does not emit
 /// structured reads-from events, so this graph is explicitly marked as a
-/// derived summary, not full trace evidence (spec S6.4).
+/// derived summary, not full trace evidence.
 pub fn build_summary_graph(candidate: &Candidate, failed_invariant: &str) -> Graph {
     let mut events: Vec<Event> = candidate
         .assignments

@@ -1,4 +1,4 @@
-//! Atomic message publication fixture (spec S11.1).
+//! Atomic message publication fixture.
 //!
 //! `publish` stores the payload, then publishes readiness through an
 //! explicitly named ordering site. `consume` observes readiness and must

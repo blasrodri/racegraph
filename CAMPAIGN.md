@@ -4,8 +4,8 @@ Run `run-c04648b5…`, 2026-12-08. One command, no per-crate decisions:
 
 ```sh
 cargo racegraph campaign \
-  --crate /tmp/rg-corpus/spin --crate /tmp/rg-corpus/once_cell \
-  --crate /tmp/rg-corpus/triple_buffer --crate /tmp/rg-corpus/rtrb \
+  --crate /path/to/spin --crate /path/to/once_cell \
+  --crate /path/to/triple_buffer --crate /path/to/rtrb \
   --max-mutants 8
 ```
 

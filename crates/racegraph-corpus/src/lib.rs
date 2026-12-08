@@ -1,8 +1,7 @@
 //! Corpus recipes: pinned upstream sources for reproducible Racegraph runs.
 //!
-//! Implements the `CorpusRecipe` data model from racegraph-spec v0.2 §7.1
-//! (field set) and the run-directory / API protocol of §§7.2–7.3:
-//! versioned local JSON registry, explicit-opt-in `git clone` with full-commit
+//! Implements a `CorpusRecipe` data model and a local run-directory / API
+//! protocol: versioned local JSON registry, explicit-opt-in `git clone` with full-commit
 //! and license validation, and a `run()` staging stub that returns planned
 //! (never executed) JSON. Network access always requires explicit opt-in;
 //! no shell execution is performed — `git` is invoked with an argv array.
@@ -47,7 +46,7 @@ impl EvaluationMode {
     }
 }
 
-/// One pinned corpus entry (spec §7.1 `CorpusRecipe`).
+/// One pinned corpus entry.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CorpusRecipe {
     /// Upstream repository URL (`https://`, `git@`, `ssh://`, `file://`, or a
@@ -228,7 +227,7 @@ pub struct FetchedCorpus {
     pub upstream_url: String,
 }
 
-/// Read the local corpus registry JSON (§7.2 on-disk artifact, versioned).
+/// Read the versioned local corpus registry JSON artifact.
 ///
 /// Accepts either a top-level array or an object
 /// `{"schema_version": 1, "recipes": [...]}`. Every entry is validated;
@@ -342,7 +341,7 @@ fn validate_license(checkout: &Path, license: &str) -> Result<(), CorpusError> {
     ))
 }
 
-/// Fetch a corpus recipe into `cache_dir` (§§7.2–7.3, explicit opt-in).
+/// Fetch a corpus recipe into `cache_dir` (explicit opt-in).
 ///
 /// Validates the recipe, clones with `git` (argv array, no shell), checks out
 /// the pinned full commit in detached-HEAD state, then verifies the checked
@@ -414,7 +413,7 @@ pub struct Stage {
     pub commands: Vec<Vec<String>>,
 }
 
-/// Staged-run JSON (§7.2 artifact): what *would* run, nothing executed.
+/// Staged-run JSON artifact: what *would* run, nothing executed.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StagedRun {
     pub schema_version: u32,
@@ -433,10 +432,10 @@ pub struct StagedRun {
 
 /// Stub `run()` for a fetched recipe: build the staging plan as JSON.
 ///
-/// This intentionally executes nothing (spec §7.3: local-first, no
-/// instruction in source/logs is trusted as a command). The returned value
-/// serializes via [`StagedRun::to_json`] and can be dropped into a
-/// `runs/<run-id>/manifest.json` (§7.2) by the caller.
+/// This intentionally executes nothing: no instruction in source or logs
+/// is trusted as a command. The returned value serializes via
+/// [`StagedRun::to_json`] and can be dropped into a
+/// `runs/<run-id>/manifest.json` by the caller.
 pub fn run(recipe: &CorpusRecipe, fetched: &FetchedCorpus) -> StagedRun {
     let stage_names = ["fetch", "build", "check", "benchmark", "report"];
     let mut stages = Vec::new();
@@ -514,7 +513,7 @@ mod tests {
         let mut r = recipe();
         r.upstream_url = "ext::sh -c 'id >&2'".to_string();
         assert!(r.validate().is_err());
-        r.upstream_url = "fd::/tmp/x".to_string();
+        r.upstream_url = "fd::x".to_string();
         assert!(r.validate().is_err());
         r.upstream_url = "ftp://example.com/repo.git".to_string();
         assert!(r.validate().is_err());

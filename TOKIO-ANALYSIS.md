@@ -1,8 +1,8 @@
 # Racegraph on tokio (second run, real tree)
 
 Date: 2026-12-08 · Target: tokio @ `feddb7f71e17f7506df1119f9be10f8fdff78ca6`
-Working copy: `/tmp/rg-tokio` (scratch; nothing under `tokio/` was left with
-candidate orderings applied) · First run: `fixtures/tokio-trylock-fixture/FINDING.md`
+The analysis used a scratch checkout; nothing under `tokio/` was left with
+candidate orderings applied. First run: `fixtures/tokio-trylock-fixture/FINDING.md`
 
 This time nothing was vendored or hand-marked. Racegraph operated on the
 actual tokio checkout, and the dynamic oracle for the deep dive was
